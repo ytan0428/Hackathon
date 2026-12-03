@@ -44,3 +44,7 @@ next-env.d.ts
 
 # uploaded inspection photos
 /uploads
+
+# local SQLite database
+prisma/*.db
+prisma/*.db-journal
