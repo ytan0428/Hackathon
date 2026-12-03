@@ -38,7 +38,9 @@ const server = http.createServer((req, res) => {
     if (mode === "badcategory")
       text = reply([{ category: "Water Leak/Stain", severity: "SEVERE", title: "x", description: "y" }]);
     res.writeHead(200, { "Content-Type": "application/json" });
-    if (req.url?.includes(":generateContent")) {
+    if (req.url?.endsWith("/v1/messages")) {
+      res.end(JSON.stringify({ content: [{ type: "thinking", thinking: "hmm" }, { type: "text", text }] }));
+    } else if (req.url?.includes(":generateContent")) {
       res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
     } else {
       res.end(JSON.stringify({ choices: [{ message: { content: text } }] }));
@@ -111,6 +113,30 @@ async function main() {
   await t("provider HTTP error -> throws", async () => {
     mode = "http500";
     await assert.rejects(analyzeImage(PNG, "image/png"), /AI provider error 500/);
+  });
+
+  // --- Anthropic-style provider (ILMUcode)
+  await t("anthropic provider: /v1/messages, x-api-key, version header, base64 image, skips thinking", async () => {
+    mode = "good";
+    process.env.AI_PROVIDER = "anthropic";
+    process.env.AI_BASE_URL = base + "/anthropic";
+    process.env.AI_API_KEY = "test-key";
+    const r = await analyzeImage(PNG, "image/png");
+    assert.equal(r.defects[0].category, "crack");
+    assert.equal(lastRequest!.url, "/anthropic/v1/messages");
+    assert.equal(lastRequest!.headers["x-api-key"], "test-key");
+    assert.equal(lastRequest!.headers["anthropic-version"], "2023-06-01");
+    assert.equal(lastRequest!.body.model, "test-model");
+    const img = lastRequest!.body.messages[0].content[0];
+    assert.equal(img.type, "image");
+    assert.equal(img.source.media_type, "image/png");
+    assert.equal(img.source.type, "base64");
+  });
+
+  await t("anthropic provider: base URL ending in /v1 is not doubled", async () => {
+    process.env.AI_BASE_URL = base + "/anthropic/v1/";
+    await analyzeImage(PNG, "image/png");
+    assert.equal(lastRequest!.url, "/anthropic/v1/messages");
   });
 
   // --- Gemini provider

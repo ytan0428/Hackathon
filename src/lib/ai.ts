@@ -5,13 +5,16 @@ import { CATEGORIES, SEVERITIES } from "./constants";
  * Provider-agnostic defect analysis.
  *
  * Configure with env vars:
- *   AI_PROVIDER = "openai" | "gemini" | "mock"   (default: "openai")
- *   AI_BASE_URL = e.g. https://api.example.com/v1   (openai provider)
+ *   AI_PROVIDER = "anthropic" | "openai" | "gemini" | "mock"   (default: "openai")
+ *   AI_BASE_URL = e.g. https://api.ilmu.ai/anthropic   (anthropic provider)
+ *               or https://api.example.com/v1          (openai provider)
  *   AI_API_KEY  = your key (server-only, never commit)
  *   AI_MODEL    = model name from the provider's docs
  *
- * "openai" = any OpenAI-compatible /chat/completions endpoint that accepts
- * images (this is the most likely format for ILMUcode - check their docs).
+ * "anthropic" = Anthropic Messages API format (POST {base}/v1/messages).
+ *               ILMUcode uses this: base URL https://api.ilmu.ai/anthropic
+ * "openai"    = any OpenAI-compatible /chat/completions endpoint that accepts images.
+ * "gemini"    = Google Gemini.
  */
 
 const DefectSchema = z.object({
@@ -120,6 +123,52 @@ async function callOpenAICompatible(base64: string, mime: string): Promise<strin
   throw new Error("AI provider returned no message content");
 }
 
+async function callAnthropicCompatible(base64: string, mime: string): Promise<string> {
+  const baseUrl = process.env.AI_BASE_URL;
+  const key = process.env.AI_API_KEY;
+  const model = process.env.AI_MODEL;
+  if (!baseUrl || !key || !model) {
+    throw new Error("AI_BASE_URL, AI_API_KEY and AI_MODEL must be set in .env");
+  }
+  // Accept the base URL with or without a trailing /v1.
+  const root = baseUrl.replace(/\/$/, "").replace(/\/v1$/, "");
+  const res = await fetch(`${root}/v1/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": key,
+      Authorization: `Bearer ${key}`,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: 1024,
+      temperature: 0.2,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: mime, data: base64 } },
+            { type: "text", text: PROMPT },
+          ],
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) {
+    throw new Error(`AI provider error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+  const json = (await res.json()) as { content?: { type?: string; text?: string }[] };
+  // Skip any "thinking" blocks; keep only the text answer.
+  const text = json.content
+    ?.filter((b) => b.type === "text")
+    .map((b) => b.text ?? "")
+    .join("");
+  if (!text) throw new Error("AI provider returned no text");
+  return text;
+}
+
 async function callGemini(base64: string, mime: string): Promise<string> {
   const key = process.env.AI_API_KEY;
   const model = process.env.AI_MODEL;
@@ -168,6 +217,7 @@ export async function analyzeImage(buffer: Buffer, mime: string): Promise<Analys
   const call = async (): Promise<string> => {
     if (provider === "mock") return mockReply();
     if (provider === "gemini") return callGemini(base64, mime);
+    if (provider === "anthropic") return callAnthropicCompatible(base64, mime);
     if (provider === "openai") return callOpenAICompatible(base64, mime);
     throw new Error(`Unknown AI_PROVIDER "${provider}"`);
   };

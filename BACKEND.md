@@ -35,7 +35,8 @@ npm run test:backend        # tests with fake AI servers, no key needed
 
 ## Choosing the AI (in .env, never commit it)
 - `AI_PROVIDER=mock` - fake reply, no key. Use this while building the UI.
-- `AI_PROVIDER=openai` + `AI_BASE_URL` (without /chat/completions) + `AI_API_KEY` + `AI_MODEL` - any OpenAI-style vision API (likely ILMUcode; check their docs).
+- `AI_PROVIDER=anthropic` + `AI_BASE_URL=https://api.ilmu.ai/anthropic` + `AI_API_KEY` + `AI_MODEL` - **ILMUcode** (Anthropic-style API; the model must accept images).
+- `AI_PROVIDER=openai` + `AI_BASE_URL` (without /chat/completions) + `AI_API_KEY` + `AI_MODEL` - any OpenAI-style vision API.
 - `AI_PROVIDER=gemini` + `AI_API_KEY` + `AI_MODEL` (current model name from Google AI Studio).
 
 ## Known limits
