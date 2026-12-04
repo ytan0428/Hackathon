@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
- * POST multipart/form-data with one field: `photo` (JPEG/PNG/WebP, <= 8 MB)
+ * POST multipart/form-data with one field: `photo` (JPEG/PNG/WebP, <= 4 MB)
  * -> { photo: "<filename>", defects: [...], aiError?: string }
  *
  * The photo is always saved. If the AI fails we still return 200 with an empty
