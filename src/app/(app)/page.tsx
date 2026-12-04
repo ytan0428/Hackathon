@@ -27,12 +27,7 @@ export default function InspectionsPage() {
 
   return (
     <div className="stack">
-      <div className="row-between">
-        <h1>Inspections</h1>
-        <Link href="/new" className="btn btn-primary">
-          New inspection
-        </Link>
-      </div>
+      <h1>Inspections</h1>
 
       {error && (
         <div className="banner banner-error stack-sm" role="alert">
