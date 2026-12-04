@@ -14,7 +14,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     });
     if (!inspection) return jsonError("Inspection not found", 404);
     const bytes = await generateInspectionPdf(inspection);
-    const filename = `DefectAI-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
+    const filename = `bAIkilah-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
     return new Response(new Uint8Array(bytes), {
       status: 200,
       headers: {

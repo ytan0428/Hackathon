@@ -45,7 +45,7 @@ export default function InspectionsPage() {
       {items && items.length === 0 && (
         <div className="panel empty">
           <h2>No inspections yet</h2>
-          <p className="muted">Take a photo of a defect and DefectAI drafts the report for you to check.</p>
+          <p className="muted">Take a photo of a defect and bAIkilah drafts the report for you to check.</p>
           <Link href="/new" className="btn btn-primary">
             Start the first inspection
           </Link>

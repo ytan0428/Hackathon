@@ -3,18 +3,18 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DefectAI",
+  title: "bAIkilah",
   description:
     "Turn a photo of a property defect into a clear inspection report a contractor can act on.",
 
-  applicationName: "DefectAI",
+  applicationName: "bAIkilah",
 
   manifest: "/manifest.webmanifest",
 
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "DefectAI",
+    title: "bAIkilah",
   },
 
   icons: {

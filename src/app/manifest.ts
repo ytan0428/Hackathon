@@ -4,8 +4,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "DefectAI - Smart Property Inspection",
-    short_name: "DefectAI",
+    name: "bAIkilah - Smart Property Inspection",
+    short_name: "bAIkilah",
     description:
       "AI-powered property inspection, defect tracking and automatic PDF reports.",
     start_url: "/",
