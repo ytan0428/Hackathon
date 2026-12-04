@@ -47,7 +47,7 @@ export default function SharedInspectionPage() {
         <div className="site-header-inner">
           <span className="brand">
             <span className="brand-mark" aria-hidden="true" />
-            DefectAI
+            bAIkilah
           </span>
         </div>
       </header>

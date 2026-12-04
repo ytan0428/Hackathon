@@ -1,4 +1,4 @@
-/* DefectAI screens (Person B). Plain CSS on purpose: no dependency on the Tailwind setup. */
+/* bAIkilah screens (Person B). Plain CSS on purpose: no dependency on the Tailwind setup. */
 :root {
   --plaster: #eceee9;
   --surface: #fbfbf9;
@@ -45,10 +45,17 @@ p { margin: 0; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 750; letter-spacing: -0.02em; font-size: 1.1rem; }
+
 .brand-mark {
-  width: 22px; height: 22px; border-radius: 4px;
-  background: repeating-linear-gradient(135deg, var(--high) 0 5px, #fff 5px 10px);
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: inline-block;
+  background-color: #ffffff;
+
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10L12 3L21 10M5 9V21H19V9M9 21V13H15V21'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
 .container { max-width: 760px; margin: 0 auto; padding: 20px 16px 96px; }
 .stack { display: grid; gap: 20px; }
 .stack-sm { display: grid; gap: 10px; }

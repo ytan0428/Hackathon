@@ -73,7 +73,7 @@ export async function generateInspectionPdf(inspection: ReportInspection): Promi
   function newPage() {
     page = doc.addPage([W, H]);
     rect(0, H, W, 7, teal);
-    text("DefectAI", M, H - 28, 19, bold, navy);
+    text("bAIkilah", M, H - 28, 19, bold, navy);
     text("PROPERTY INSPECTION", W - M - 142, H - 34, 10, bold, muted);
     rule(H - 59);
     y = H - 75;
@@ -92,8 +92,8 @@ export async function generateInspectionPdf(inspection: ReportInspection): Promi
   }
   const fixed = inspection.defects.filter((d) => d.status === "fixed").length;
   const count = (severity: string) => inspection.defects.filter((d) => d.severity === severity).length;
-  doc.setTitle("DefectAI Property Inspection Report");
-  doc.setAuthor("DefectAI");
+  doc.setTitle("bAIkilah Property Inspection Report");
+  doc.setAuthor("bAIkilah");
   newPage();
   block("Property inspection report", 25, bold, navy);
   y -= 8;
@@ -205,7 +205,7 @@ export async function generateInspectionPdf(inspection: ReportInspection): Promi
   const pages = doc.getPages();
   pages.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: 47 }, end: { x: W - M, y: 47 }, color: line, thickness: 0.7 });
-    p.drawText("DefectAI | Inspection record", { x: M, y: 29, size: 9, font: normal, color: muted });
+    p.drawText("bAIkilah | Inspection record", { x: M, y: 29, size: 9, font: normal, color: muted });
     const label = `Page ${i + 1} of ${pages.length}`;
     p.drawText(label, { x: W - M - normal.widthOfTextAtSize(label, 9), y: 29, size: 9, font: normal, color: muted });
   });

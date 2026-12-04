@@ -7,7 +7,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="site-header-inner">
           <Link href="/" className="brand">
             <span className="brand-mark" aria-hidden="true" />
-            DefectAI
+            bAIkilah
           </Link>
           <Link href="/new" className="btn btn-light">
             New inspection
