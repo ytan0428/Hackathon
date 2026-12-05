@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "sqlite"
+  url       = env("DATABASE_URL")
+}
+
+model Inspection {
+  id           String   @id @default(cuid())
+  propertyName String
+  address      String?
+  inspector    String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  defects      Defect[]
+}
+
+model Defect {
+  id           String     @id @default(cuid())
+  inspectionId String
+  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  photo        String // stored filename (see /api/photos/[filename])
+  category     String
+  severity     String // low | medium | high
+  title        String
+  description  String
+  room         String
+  recommendation String?
+  status       String     @default("open") // open | fixed
+  createdAt    DateTime   @default(now())
+
+  @@index([inspectionId])
+}
