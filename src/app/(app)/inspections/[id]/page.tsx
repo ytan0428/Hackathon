@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { ROOMS } from "@/lib/constants";
@@ -83,6 +84,19 @@ export default function InspectionDetailPage() {
       await deleteDefect(d.id);
       setData((cur) => (cur ? { ...cur, defects: cur.defects.filter((x) => x.id !== d.id) } : cur));
     });
+  };
+
+  const contractorHref = (d: Defect) => {
+    const qs = new URLSearchParams({
+      defectId: d.id,
+      category: d.category,
+      severity: d.severity,
+      title: d.title,
+      description: d.description,
+      room: d.room,
+      inspectionId: d.inspectionId,
+    });
+    return `/defects/${d.id}/contractors?${qs.toString()}`;
   };
 
   async function removeInspection() {
@@ -216,6 +230,9 @@ export default function InspectionDetailPage() {
                       <button className="btn btn-sm" onClick={() => toggleStatus(d)} disabled={busy === d.id}>
                         {d.status === "open" ? "Mark as fixed" : "Reopen"}
                       </button>
+                      <Link className="btn btn-sm btn-quiet" href={contractorHref(d)}>
+                        Find Contractor
+                      </Link>
                       <button
                         className="btn btn-sm btn-quiet"
                         onClick={() =>

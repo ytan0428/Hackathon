@@ -267,3 +267,13 @@ details.more > summary { cursor: pointer; font-weight: 650; padding: 8px 0; }
     font-size: 16px;
   }
 }
+
+/* ---------- contractor matching ---------- */
+.back-link { font-weight: 650; text-decoration: none; color: var(--ink-2); }
+.back-link:hover { color: var(--brand); }
+.contractor-card { display: grid; gap: 10px; }
+.contractor-estimates { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.contractor-estimates strong { font-size: 1.05rem; letter-spacing: -0.01em; }
+.pill-tier-budget { background: var(--low-bg); color: var(--low); }
+.pill-tier-standard { background: var(--med-bg); color: var(--med); }
+.pill-tier-premium { background: var(--high-bg); color: var(--high); }
