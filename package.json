@@ -3,16 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:backend": "tsx scripts/test-backend.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.29",
     "@prisma/client": "^6.19.3",
     "@vercel/blob": "^2.9.0",
+    "better-auth": "^1.7.29",
     "date-fns": "^4.4.0",
     "dotenv": "^16.6.1",
     "next": "16.4.6",
