@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:backend": "tsx scripts/test-backend.ts",
+    "test:verify": "tsx scripts/test-verify.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
