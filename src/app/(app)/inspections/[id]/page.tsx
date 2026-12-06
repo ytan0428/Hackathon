@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { ROOMS } from "@/lib/constants";
 import {
+  createContractorLink,
   deleteDefect,
   deleteInspection,
   errorMessage,
@@ -108,16 +109,28 @@ export default function InspectionDetailPage() {
       setNotice(errorMessage(e));
     }
   }
-
+  
   async function copyLink() {
-    const link = shareUrl(id);
+    setNotice(null);
+
     try {
-      await navigator.clipboard.writeText(link);
-      setNotice("Contractor link copied. Anyone with it can view this inspection and mark defects fixed.");
-    } catch {
-      window.prompt("Copy this contractor link:", link);
+      const { token } = await createContractorLink(id);
+      const link = shareUrl(token);
+
+      try {
+        await navigator.clipboard.writeText(link);
+
+        setNotice(
+          "Contractor link copied. Anyone with this link can view the inspection and update defect status for 7 days."
+        );
+      } catch {
+        window.prompt("Copy this contractor link:", link);
+      }
+    } catch (err) {
+      setNotice(errorMessage(err));
     }
   }
+
 
   if (error)
     return (
