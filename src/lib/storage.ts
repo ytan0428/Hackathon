@@ -31,6 +31,17 @@ function shouldUseBlob(): boolean {
   );
 }
 
+/**
+ * Public base URL of the Blob store, so reading a photo is a plain GET (free) instead of list() (metered).
+ * Set BLOB_PUBLIC_BASE_URL to override; otherwise it is derived from BLOB_READ_WRITE_TOKEN.
+ */
+function blobBaseUrl(): string | null {
+  const explicit = process.env.BLOB_PUBLIC_BASE_URL?.trim().replace(/\/$/, "");
+  if (explicit) return explicit;
+  const storeId = process.env.BLOB_READ_WRITE_TOKEN?.split("_")[3];
+  return storeId ? `https://${storeId.toLowerCase()}.public.blob.vercel-storage.com` : null;
+}
+
 /** Check the real file bytes, not just the claimed MIME type. */
 function sniffMime(buf: Buffer): string | null {
   if (
@@ -133,19 +144,17 @@ export async function readPhoto(
   try {
     if (shouldUseBlob()) {
       const pathname = `defects/${filename}`;
+      const base = blobBaseUrl();
+      let url: string | undefined = base ? `${base}/${pathname}` : undefined;
 
-      const result = await list({
-        prefix: pathname,
-        limit: 1,
-      });
+      if (!url) {
+        // Fallback only: list() counts against Vercel's free "advanced operations" quota.
+        const result = await list({ prefix: pathname, limit: 1 });
+        url = result.blobs.find((item) => item.pathname === pathname)?.url;
+      }
+      if (!url) return null;
 
-      const blob = result.blobs.find(
-        (item) => item.pathname === pathname
-      );
-
-      if (!blob) return null;
-
-      const response = await fetch(blob.url, {
+      const response = await fetch(url, {
         cache: "no-store",
       });
 
