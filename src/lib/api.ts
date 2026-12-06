@@ -137,3 +137,40 @@ export function groupByRoom(defects: Defect[], roomOrder: readonly string[]) {
   };
   return [...map.entries()].sort((a, b) => rank(a[0]) - rank(b[0]));
 }
+
+export type SharedInspection = Pick<
+  Inspection,
+  "id" | "propertyName" | "address" |
+  "createdAt" | "defects"
+>;
+
+export const createContractorLink = (
+  inspectionId: string
+) =>
+  request<{ token: string }>(
+    `/api/inspections/${inspectionId}/share`,
+    { method: "POST" }
+  );
+
+export const getSharedInspection = (
+  token: string
+) =>
+  request<SharedInspection>(
+    `/api/share/${encodeURIComponent(token)}`
+  );
+
+export const updateSharedDefect = (
+  token: string,
+  defectId: string,
+  status: Status
+) =>
+  request<{ ok: true }>(
+    `/api/share/${encodeURIComponent(token)}`,
+    json("PATCH", { defectId, status })
+  );
+
+export const sharedPhotoUrl = (
+  token: string,
+  filename: string
+) =>
+  `/api/share/${encodeURIComponent(token)}/photos/${encodeURIComponent(filename)}`;
