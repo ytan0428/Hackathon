@@ -8,19 +8,19 @@ import {
   errorMessage,
   getSharedInspection,
   groupByRoom,
-  updateSharedDefect,
   sharedPhotoUrl,
   type Defect,
   type SharedInspection,
 } from "@/lib/api";
 import { DefectView } from "@/components/DefectView";
+import { AfterUpload } from "@/components/AfterUpload";
+import { FixProof } from "@/components/FixProof";
 
-/** Public contractor page: read-only, plus a tick box per defect. No login. */
+/** Public contractor page: view the defects and send a photo of each finished repair. No login. */
 export default function SharedInspectionPage() {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<SharedInspection | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -33,20 +33,8 @@ export default function SharedInspectionPage() {
     };
   }, [id, attempt]);
 
-  function setStatus(defectId: string, status: Defect["status"]) {
-    setData((d) => (d ? { ...d, defects: d.defects.map((x) => (x.id === defectId ? { ...x, status } : x)) } : d));
-  }
-
-  async function toggle(d: Defect) {
-    const next = d.status === "open" ? "fixed" : "open";
-    setNotice(null);
-    setStatus(d.id, next); // show the tick straight away
-    try {
-      await updateSharedDefect(id, d.id, next);
-    } catch (e) {
-      setStatus(d.id, d.status); // put it back if saving failed
-      setNotice(`Could not save that change. ${errorMessage(e)}`);
-    }
+  function replaceDefect(updated: Defect) {
+    setData((d) => (d ? { ...d, defects: d.defects.map((x) => (x.id === updated.id ? updated : x)) } : d));
   }
 
   const shell = (children: React.ReactNode) => (
@@ -84,6 +72,7 @@ export default function SharedInspectionPage() {
 
   const total = data.defects.length;
   const fixed = data.defects.filter((d) => d.status === "fixed").length;
+  const waiting = data.defects.filter((d) => d.status === "pending_review").length;
   const groups = groupByRoom(data.defects, ROOMS);
 
   return shell(
@@ -93,19 +82,14 @@ export default function SharedInspectionPage() {
         <p className="muted small">
           {[data.address, format(new Date(data.createdAt), "d MMM yyyy")].filter(Boolean).join(" · ")}
         </p>
-        <p>Tick each defect once it is fixed. Tap a photo to see it full size.</p>
+        <p>When a repair is finished, take a photo of it. The owner checks the photo before the defect counts as fixed.</p>
       </div>
-
-      {notice && (
-        <div className="banner banner-error" role="alert">
-          {notice}
-        </div>
-      )}
 
       <section className="panel stack-sm" aria-label="Progress">
         <strong>
           {fixed} of {total} fixed
         </strong>
+        {waiting > 0 && <p className="muted small">{waiting} waiting for the owner to check</p>}
         <div className="progress" aria-hidden="true">
           <div style={{ width: total ? `${(fixed / total) * 100}%` : "0%" }} />
         </div>
@@ -126,10 +110,13 @@ export default function SharedInspectionPage() {
                 defect={d}
                 imageUrl={sharedPhotoUrl(id, d.photo)}
                 actions={
-                  <label className="check">
-                    <input type="checkbox" checked={d.status === "fixed"} onChange={() => toggle(d)} />
-                    Fixed
-                  </label>
+                  <>
+                    {d.afterPhoto && <FixProof defect={d} afterSrc={sharedPhotoUrl(id, d.afterPhoto)} />}
+                    {d.status === "pending_review" && (
+                      <p className="muted small">Sent. Waiting for the owner to check your photo.</p>
+                    )}
+                    {d.status === "open" && <AfterUpload token={id} defect={d} onUpdated={replaceDefect} />}
+                  </>
                 }
               />
             ))}

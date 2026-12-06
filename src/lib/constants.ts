@@ -12,7 +12,10 @@ export const CATEGORIES = [
 ] as const;
 
 export const SEVERITIES = ["low", "medium", "high"] as const;
-export const STATUSES = ["open", "fixed"] as const;
+export const STATUSES = ["open", "pending_review", "fixed"] as const;
+/** What the owner is allowed to set directly. pending_review is only reached by a contractor upload. */
+export const OWNER_STATUSES = ["open", "fixed"] as const;
+export const AI_VERDICTS = ["fixed", "not_fixed", "unclear"] as const;
 
 export const ROOMS = [
   "Living room",

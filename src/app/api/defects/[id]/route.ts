@@ -40,7 +40,11 @@ export async function PATCH(
           userId: user.id,
         },
       },
-      data,
+      // Reopening wipes the old proof so the contractor starts clean.
+      data:
+        data.status === "open"
+          ? { ...data, afterPhoto: null, aiVerdict: null, aiNote: null, afterSubmittedAt: null }
+          : data,
     });
 
     return Response.json(defect, {

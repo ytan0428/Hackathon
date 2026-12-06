@@ -120,7 +120,7 @@ export async function generateInspectionPdf(inspection: ReportInspection): Promi
     text(label, x + 12, y - 39, 9, bold, muted);
   });
   y -= 71;
-  block(`${fixed} of ${inspection.defects.length} defects fixed | ${inspection.defects.filter((d) => d.status === "open").length} open`, 11, bold, teal);
+  block(`${fixed} of ${inspection.defects.length} defects fixed | ${inspection.defects.filter((d) => d.status !== "fixed").length} open`, 11, bold, teal);
   y -= 7;
   block("This report records user-confirmed observations and AI-assisted suggestions. Severity and recommended work require professional verification where appropriate.", 10, normal, muted);
 
@@ -168,7 +168,7 @@ export async function generateInspectionPdf(inspection: ReportInspection): Promi
       number++;
       const compact = (value: string) => value.replace(/\s+/g, " ").trim();
       const title = wrap(`D-${String(number).padStart(3, "0")}  ${compact(d.title)}`, bold, 12, infoW);
-      const meta = wrap(`${categories[d.category] ?? d.category} | ${d.severity.toUpperCase()} | ${d.status.toUpperCase()}`, bold, 9, infoW);
+      const meta = wrap(`${categories[d.category] ?? d.category} | ${d.severity.toUpperCase()} | ${d.status.toUpperCase().replace("_", " ")}`, bold, 9, infoW);
       const desc = wrap(compact(d.description) || "No description provided.", normal, 10, infoW);
       const recommendation = wrap(compact(d.recommendation ?? "") || "Not specified.", normal, 10, infoW);
       const textHeight = title.length * 16 + 4 + meta.length * 13 + 9 + 13 + desc.length * 14 + 8 + 13 + recommendation.length * 14;

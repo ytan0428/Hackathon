@@ -26,7 +26,7 @@ export async function GET(
     const defect = await db.defect.findFirst({
       where: {
         inspectionId,
-        photo: filename,
+        OR: [{ photo: filename }, { afterPhoto: filename }],
         inspection: {
           userId: { not: null },
         },

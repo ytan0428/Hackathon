@@ -1,6 +1,7 @@
 import { CATEGORIES, type Category, type Severity } from "./constants";
 
-export type Status = "open" | "fixed";
+export type Status = "open" | "pending_review" | "fixed";
+export type AiVerdict = "fixed" | "not_fixed" | "unclear";
 
 export type Defect = {
   id: string;
@@ -14,6 +15,12 @@ export type Defect = {
   recommendation: string | null;
   status: Status;
   createdAt: string;
+  /** Contractor's proof of repair and the checks on it. */
+  afterPhoto: string | null;
+  aiVerdict: AiVerdict | null;
+  aiNote: string | null;
+  afterSubmittedAt: string | null;
+  reviewNote: string | null;
 };
 
 export type Inspection = {
@@ -49,8 +56,8 @@ export type NewDefect = {
 };
 
 export type DefectEdit = Partial<
-  Pick<Defect, "category" | "severity" | "title" | "description" | "room" | "recommendation" | "status">
->;
+  Pick<Defect, "category" | "severity" | "title" | "description" | "room" | "recommendation">
+> & { status?: "open" | "fixed" };
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   crack: "Crack",
@@ -159,15 +166,19 @@ export const getSharedInspection = (
     `/api/share/${encodeURIComponent(token)}`
   );
 
-export const updateSharedDefect = (
-  token: string,
-  defectId: string,
-  status: Status
-) =>
-  request<{ ok: true }>(
-    `/api/share/${encodeURIComponent(token)}`,
-    json("PATCH", { defectId, status })
+/** Contractor sends the "after" photo; the AI compares it and the owner decides. */
+export function submitAfterPhoto(token: string, defectId: string, file: File) {
+  const form = new FormData();
+  form.append("photo", file);
+  return request<Defect>(
+    `/api/share/${encodeURIComponent(token)}/defects/${encodeURIComponent(defectId)}/after`,
+    { method: "POST", body: form },
   );
+}
+
+/** Owner approves (marks fixed) or rejects (back to open, contractor redoes it). */
+export const reviewDefect = (id: string, decision: "approve" | "reject", note?: string) =>
+  request<Defect>(`/api/defects/${id}/review`, json("POST", { decision, note }));
 
 export const sharedPhotoUrl = (
   token: string,

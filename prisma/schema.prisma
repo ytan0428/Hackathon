@@ -35,8 +35,15 @@ model Defect {
   description    String
   room           String
   recommendation String?
-  status         String     @default("open") // open | fixed
+  status         String     @default("open") // open | pending_review | fixed
   createdAt      DateTime   @default(now())
+
+  // Proof of repair: contractor's "after" photo, AI check, and the owner's decision
+  afterPhoto       String?
+  aiVerdict        String? // fixed | not_fixed | unclear
+  aiNote           String?
+  afterSubmittedAt DateTime?
+  reviewNote       String? // owner's reason when a fix is rejected
 
   @@index([inspectionId])
 }

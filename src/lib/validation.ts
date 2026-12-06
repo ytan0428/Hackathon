@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, SEVERITIES, STATUSES } from "./constants";
+import { CATEGORIES, OWNER_STATUSES, SEVERITIES } from "./constants";
 import { isSafeFilename } from "./storage";
 
 export const DefectInput = z.object({
@@ -28,7 +28,7 @@ export const DefectPatch = z
     description: z.string().trim().max(600),
     room: z.string().trim().min(1).max(60),
     recommendation: z.string().trim().max(300).nullable(),
-    status: z.enum(STATUSES),
+    status: z.enum(OWNER_STATUSES),
   })
   .partial()
   .refine((o) => Object.keys(o).length > 0, "Nothing to update");
