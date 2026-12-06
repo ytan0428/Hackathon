@@ -28,12 +28,18 @@ export function DefectView({
             <SeverityPill severity={defect.severity} />
             <span className="pill pill-plain">{CATEGORY_LABELS[defect.category]}</span>
             {defect.status === "fixed" && <span className="pill pill-fixed">Fixed</span>}
+            {defect.status === "pending_review" && <span className="pill pill-medium">Awaiting review</span>}
           </div>
           <h3 className="defect-title">{defect.title}</h3>
           {defect.description && <p>{defect.description}</p>}
           {defect.recommendation && (
             <p className="reco">
               <b>To do:</b> {defect.recommendation}
+            </p>
+          )}
+          {defect.status === "open" && defect.reviewNote && (
+            <p className="banner banner-error" role="status">
+              <b>Needs rework:</b> {defect.reviewNote}
             </p>
           )}
           {actions}

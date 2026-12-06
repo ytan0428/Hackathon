@@ -42,3 +42,14 @@ npm run test:backend        # tests with fake AI servers, no key needed
 ## Known limits
 - Photos are saved in `uploads/` on disk and the DB is SQLite: fine locally, but needs a host with a persistent disk (or Postgres + cloud storage) for the live link.
 - Deleting a defect/inspection leaves the photo file on disk.
+
+## Repair verification (after photos)
+
+Contractors can no longer tick "fixed". Status flow: `open` -> `pending_review` -> `fixed` (or back to `open`).
+
+1. Contractor opens the share link and uploads an after photo: `POST /api/share/:token/defects/:defectId/after` (multipart `photo`). Only allowed while the defect is `open`.
+2. `verifyFix()` in `src/lib/ai.ts` sends the BEFORE and AFTER photos to the AI and gets `fixed | not_fixed | unclear` plus a short reason. It never throws: on any AI failure the verdict is `unclear` and the owner decides by eye. The AI never changes the status by itself.
+3. The owner sees both photos and the AI opinion on the inspection page and clicks Approve or Reject: `POST /api/defects/:id/review` `{decision, note?}`. Approve -> `fixed`. Reject -> `open` with `reviewNote`, which the contractor sees.
+4. Reopening a defect (owner PATCH status `open`) clears the old after photo and AI result.
+
+New nullable columns on `Defect`: `afterPhoto`, `aiVerdict`, `aiNote`, `afterSubmittedAt`, `reviewNote` (migration `20261206100000_add_fix_verification`, additive). Tests: `npm run test:verify`.

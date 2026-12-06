@@ -13,6 +13,8 @@ import {
   getInspection,
   groupByRoom,
   pdfUrl,
+  photoUrl,
+  reviewDefect,
   shareUrl,
   updateDefect,
   type Defect,
@@ -20,6 +22,7 @@ import {
 } from "@/lib/api";
 import { DefectFields, type DefectFormValue } from "@/components/DefectFields";
 import { DefectView } from "@/components/DefectView";
+import { FixProof } from "@/components/FixProof";
 
 export default function InspectionDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -59,6 +62,16 @@ export default function InspectionDetailPage() {
 
   const toggleStatus = (d: Defect) =>
     run(d.id, async () => replaceDefect(await updateDefect(d.id, { status: d.status === "open" ? "fixed" : "open" })));
+
+  const review = (d: Defect, decision: "approve" | "reject") => {
+    let note: string | undefined;
+    if (decision === "reject") {
+      const answer = window.prompt("Why is it not fixed? The contractor will see this (optional):", "");
+      if (answer === null) return; // cancelled
+      note = answer.trim() || undefined;
+    }
+    return run(d.id, async () => replaceDefect(await reviewDefect(d.id, decision, note)));
+  };
 
   const saveEdit = () =>
     editing &&
@@ -239,10 +252,24 @@ export default function InspectionDetailPage() {
                   key={d.id}
                   defect={d}
                   actions={
+                    <>
+                    {d.afterPhoto && <FixProof defect={d} afterSrc={photoUrl(d.afterPhoto)} />}
+                    {d.status === "pending_review" && (
+                      <div className="row">
+                        <button className="btn btn-primary btn-sm" onClick={() => review(d, "approve")} disabled={busy === d.id}>
+                          Approve: it is fixed
+                        </button>
+                        <button className="btn btn-danger btn-sm" onClick={() => review(d, "reject")} disabled={busy === d.id}>
+                          Reject: not fixed
+                        </button>
+                      </div>
+                    )}
                     <div className="row">
-                      <button className="btn btn-sm" onClick={() => toggleStatus(d)} disabled={busy === d.id}>
-                        {d.status === "open" ? "Mark as fixed" : "Reopen"}
-                      </button>
+                      {d.status !== "pending_review" && (
+                        <button className="btn btn-sm" onClick={() => toggleStatus(d)} disabled={busy === d.id}>
+                          {d.status === "open" ? "Mark as fixed" : "Reopen"}
+                        </button>
+                      )}
                       <Link className="btn btn-sm btn-quiet" href={contractorHref(d)}>
                         Find Contractor
                       </Link>
@@ -268,6 +295,7 @@ export default function InspectionDetailPage() {
                         Delete
                       </button>
                     </div>
+                    </>
                   }
                 />
               ),

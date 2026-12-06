@@ -116,6 +116,11 @@ details.more > summary { cursor: pointer; font-weight: 650; padding: 8px 0; }
 .pill-fixed { background: var(--ink); color: #fff; }
 .pill-plain { background: #e3e7e2; color: var(--ink-2); }
 
+/* ---------- after-photo proof ---------- */
+.proof { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.proof-photo { width: 100%; max-width: 360px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: #dfe3dd; }
+.proof-photo-link { display: block; max-width: 360px; }
+
 /* ---------- inspection list ---------- */
 .rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .rows li + li { border-top: 1px solid var(--line); }
