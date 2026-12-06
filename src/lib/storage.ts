@@ -24,7 +24,7 @@ const EXT_TO_MIME: Record<string, string> = {
 };
 
 // Determine the active storage provider
-function shouldUseBlob(): boolean {
+function useBlobStorage(): boolean {
   return (
     process.env.PHOTO_STORAGE === "blob" ||
     process.env.VERCEL === "1"
@@ -99,7 +99,7 @@ export async function savePhoto(
 ): Promise<string> {
   const filename = `${randomUUID()}.${MIME_TO_EXT[mime]}`;
 
-  if (shouldUseBlob()) {
+  if (useBlobStorage()) {
     await put(`defects/${filename}`, buffer, {
       access: "public",
       addRandomSuffix: false,
@@ -131,7 +131,7 @@ export async function readPhoto(
   const mime = EXT_TO_MIME[filename.split(".").pop()!];
 
   try {
-    if (shouldUseBlob()) {
+    if (useBlobStorage()) {
       const pathname = `defects/${filename}`;
 
       const result = await list({
