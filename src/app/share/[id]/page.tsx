@@ -4,20 +4,28 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { format } from "date-fns";
 import { ROOMS } from "@/lib/constants";
-import { errorMessage, getInspection, groupByRoom, updateDefect, type Defect, type Inspection } from "@/lib/api";
+import {
+  errorMessage,
+  getSharedInspection,
+  groupByRoom,
+  updateSharedDefect,
+  sharedPhotoUrl,
+  type Defect,
+  type SharedInspection,
+} from "@/lib/api";
 import { DefectView } from "@/components/DefectView";
 
 /** Public contractor page: read-only, plus a tick box per defect. No login. */
 export default function SharedInspectionPage() {
   const { id } = useParams<{ id: string }>();
-  const [data, setData] = useState<Inspection | null>(null);
+  const [data, setData] = useState<SharedInspection | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
-    getInspection(id)
+    getSharedInspection(id)
       .then((d) => !ignore && setData(d))
       .catch((e) => !ignore && setError(errorMessage(e)));
     return () => {
@@ -34,7 +42,7 @@ export default function SharedInspectionPage() {
     setNotice(null);
     setStatus(d.id, next); // show the tick straight away
     try {
-      await updateDefect(d.id, { status: next });
+      await updateSharedDefect(id, d.id, next);
     } catch (e) {
       setStatus(d.id, d.status); // put it back if saving failed
       setNotice(`Could not save that change. ${errorMessage(e)}`);
@@ -116,6 +124,7 @@ export default function SharedInspectionPage() {
               <DefectView
                 key={d.id}
                 defect={d}
+                imageUrl={sharedPhotoUrl(id, d.photo)}
                 actions={
                   <label className="check">
                     <input type="checkbox" checked={d.status === "fixed"} onChange={() => toggle(d)} />
