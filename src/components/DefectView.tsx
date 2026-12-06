@@ -7,13 +7,21 @@ export function SeverityPill({ severity }: { severity: Defect["severity"] }) {
 }
 
 /** Read-only defect card with photo. `actions` is where each screen puts its own buttons. */
-export function DefectView({ defect, actions }: { defect: Defect; actions?: ReactNode }) {
+export function DefectView({
+  defect,
+  actions,
+  imageUrl,
+}: {
+  defect: Defect;
+  actions?: ReactNode;
+  imageUrl?: string;
+}) {
   return (
     <article className="defect" data-sev={defect.severity} data-status={defect.status}>
       <div className="tape" aria-hidden="true" />
       <div className="defect-body with-photo">
-        <a className="defect-photo-link" href={photoUrl(defect.photo)} target="_blank" rel="noreferrer">
-          <img className="defect-photo" src={photoUrl(defect.photo)} alt={`Photo of: ${defect.title}`} loading="lazy" />
+        <a className="defect-photo-link" href={imageUrl ?? photoUrl(defect.photo)} target="_blank" rel="noreferrer">
+          <img className="defect-photo" src={imageUrl ?? photoUrl(defect.photo)} alt={`Photo of: ${defect.title}`} loading="lazy" />
         </a>
         <div className="stack-sm">
           <div className="row">
